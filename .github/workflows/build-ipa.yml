@@ -1,0 +1,40 @@
+name: Build Unsigned IPA
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project and build
+        working-directory: apps/house-capture
+        run: |
+          xcodegen generate
+          xcodebuild -project HouseCapture.xcodeproj \
+            -scheme HouseCapture \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        working-directory: apps/house-capture
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/HouseCapture.app Payload/
+          zip -r HouseCapture.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HouseCapture-IPA
+          path: apps/house-capture/HouseCapture.ipa
