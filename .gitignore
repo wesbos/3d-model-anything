@@ -15,3 +15,6 @@ data/scans/
 apps/house-capture/release/screenshots/
 
 HouseCapture.xcodeproj/
+
+# personliga skanningar (Sov 1)
+data/web-assets/sov-1/
